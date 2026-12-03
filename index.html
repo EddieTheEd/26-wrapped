@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeline</title>
+
+  <link rel="stylesheet" href="stuf/fonts.css">
+
+  <style>
+    .editorsnote {
+      font-size: 20px;
+      color: #8e8888
+    }
+    :root {
+      --photo-size: 222px;
+      --gap: 16px;
+      --column-gap: 47px;
+      --note-height: 70px;
+      --page-padding: 62px;
+      --background: #1f1e1d;
+      --text-color: #cccccc;
+      --heading-color: #2F459C;
+      --fade-speed: 0.5s;
+    }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text-color);
+      font-size: 25px;
+      line-height: 1.35;
+    }
+
+    strong {
+      color: #F5D000;
+    }
+
+
+    .loading-screen,
+    .intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--background);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--fade-speed), visibility var(--fade-speed);
+    }
+
+    body[data-state="loading"] .loading-screen,
+    body[data-state="intro"] .intro-screen {
+      opacity: 1;
+      visibility: visible;
+    }
+
+
+    .loading-screen {
+      justify-content: center;
+    }
+
+    .loading-text {
+      margin: 39px;
+      font-size: 27px;
+      font-weight: normal;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--heading-color);
+    }
+
+    .loading-dots {
+      display: flex;
+      gap: 14px;
+    }
+
+    .loading-dots span {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--heading-color);
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+
+    .loading-dots span:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+      40% {
+        transform: translateY(-23px);
+        opacity: 1;
+      }
+    }
+
+
+    .intro-screen {
+      justify-content: flex-start;
+      padding: 14vh 23px;
+      box-sizing: border-box;
+      text-align: left;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #555555 transparent;
+    }
+
+    .intro-title {
+      margin: 0 0 31px;
+      font-family: 'edfont';
+      font-size: 62px;
+      font-weight: normal;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--heading-color);
+    }
+
+    .intro-text {
+      max-width: 1383px;
+      margin: 0 0 47px;
+      line-height: 1.5;
+    }
+
+    .intro-button {
+      padding: 18px 43px;
+      border: 2px solid var(--heading-color);
+      background: transparent;
+      color: var(--heading-color);
+      font: inherit;
+      font-size: 21px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .intro-button:hover {
+      background: var(--heading-color);
+      color: var(--background);
+    }
+
+
+    .gallery {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity var(--fade-speed), visibility var(--fade-speed);
+    }
+
+    body[data-state="gallery"] .gallery {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .page-title {
+      margin: 0;
+      padding: 78px var(--page-padding) 117px;
+      font-size: 25px;
+      font-weight: normal;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #888888;
+    }
+
+    .timeline {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--column-gap);
+      padding: 38px var(--page-padding);
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #555555 transparent;
+    }
+
+    .date {
+      flex: none;
+      width: max-content;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap);
+    }
+
+    .date-label {
+      margin: 0;
+      font-size: 27px;
+      color: var(--heading-color);
+    }
+
+    .note {
+      box-sizing: border-box;
+      width: 0;
+      min-width: 100%;
+      min-height: var(--note-height);
+      padding: 0;
+    }
+
+    .date-label + .photo {
+      margin-top: calc(var(--note-height) + var(--gap));
+    }
+
+    .photo {
+      position: relative;
+      line-height: 0;
+    }
+
+    .photo img {
+      display: block;
+      max-width: none;
+    }
+
+    .photo img.portrait {
+      width: var(--photo-size);
+      height: auto;
+    }
+
+    .photo img.landscape {
+      height: var(--photo-size);
+      width: auto;
+    }
+  </style>
+</head>
+
+<body data-state="loading">
+  <audio id="gallery-audio" src="audio.mp3" preload="auto" loop></audio>
+
+  <div class="loading-screen">
+    <h2 class="loading-text">
+      injective evil spooky malware... hacking the mainframe... uploading viral payload... sudo bash... activating trojan... deleting security protocols... unlocking encrypted files... accessing the mainframe... uploading to matrix... ive run out of cliches...
+    </h2>
+    <div class="loading-dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+  <div class="intro-screen">
+    <h1 class="intro-title">ed.toomwn.xyz's 26 wrapped</h1>
+
+    <p class="intro-text">
+      Hi!
+      <br><br>
+
+        So Spotify wrapped is a thing. But I don't use Spotify wrapped, I use some <a href="https://github.com/metrolistgroup/metrolist">random apk I found on Github</a> 😭. Every year, I see peeps' wrapped thingies on their stories and I feel big fomo! 'Last year' I randomly decided to do a '25 wrapped', a collage of a bunch of random pictures from 2025. But, 'last year' actually means Jan 26, so 2 months late. I told myself that next year, I'd actually try and do it on time and then continuously update till the end.
+      <br><br>
+
+      Fast forward to 2.42am on this lovely 4th of December. I'm on instagram and my neurons activate and I remember I need to make one of these again. Oops! 2 and a half hours later and here we are. Don't worry I'll definitely be sleeping in.
+      <br><br>
+
+      Last year was kinda low effort. For those who know me well, I literally just yoinked a template I made ages ago, pressed ctrl c ctrl v a bunch and voila. This time, there's a 'little' more effort. FYI, scrolling up/down scrolls horizontally. If you wanna look at the bottom pictures, use the arrow keys! I'm too lazy to properly implement this. It's also 5am.
+      <br><br>
+
+      So... what did I do in the great year of 2026? Honestly, not much. As evidenced by the significnt drop in photos between this year and last! I'll link last year's stuff <a href="/25wrapped/index.html">here</a>. This year, I was a little more selective with my photos. You'll notice that I really only have one emote. My 2027 new years resolution will be changing that. I had 'fun' this year, perhaps more than I should have. It was all well and good, but I'm also looking forward to not being a bum next year. Yippee! Goodbye wilderness, hello employment :)
+      <br><br>
+        To end things off, I just want to point out how hard it is to try and encapsulate a year of experience in a simple collage. They say a picture is worth a thousand words, but honestly not really. This collage might seem all over the place. That's because it misses all the times I went out and forgot to take pictures (whoops that happened quite a bit). But, most importantly of all, it cannot truly encapsulate all the experiences I had this year. Chatting after exams, <s>'someone' talking about the optimal strats to get an European passport during anatomy practicals</s>, the many hours spent at the high table ''''day trading'''', so on and so forth, Yeah I tried writing something poignant but I'm a <i>little</i> sleepy. Blah blah blah, thanks everyone for a joyous year, see you in 2027 🙏. 
+        <br><br><br>
+          <s class="editorsnote">holy moley 2 semesters of stats and stochastics has rotted my literacy to the core 🥺</s>
+        <br><br><br>
+        Anyways, here are the <strong>important details</strong>:
+      <br>
+      This 2026 wrapped comes with <i><strong>complimentary music</strong></i>! You've been warned!
+      <br>
+      If you <i><strong>are in a photo and want it taken down</strong></i>, let me know! I'll be on it asap. Send me <a href="mailto:edwardleehuynh@gmail.com">an email</a>.
+      <br>
+      If you <i><strong>want to see the code</strong></i>, umm <a href="https://github.com/EddieTheEd/26-wrapped">don't expect much</a>.
+      <br>
+      If you <i><strong>want to see 2027 wrapped</strong></i>, firstly time travel forward a year, then open this website link again, it'll either just be the 2027 wrapped or you'll be able to navigate to it somehow. Hopefully future me has that foresight 💀.
+      <br>
+      If you <i><strong>want to complain about the stylistic choices</strong></i>, that's your right. Please send your complaints via carrier pigeon.
+    </p>
+
+    <button class="intro-button" id="reveal-button">Into the wilderness</button>
+  </div>
+
+  <div class="gallery">
+    <main class="timeline" id="timeline">
+
+      <section class="date">
+        <h2 class="date-label">11/01/26</h2>
+        <div class="note">catan with the khetarpal spec gang 😎</div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260111_012049_167.jpg" decoding="async">
+          <span class="caption"></span>
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260111_012101_516.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">15/01/26</h2>
+        <div class="note">what the dog doin</div>
+        <div class="photo">
+          <img src="/photoz/20260114_124024.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">16/01/26</h2>
+        <div class="note">majulah singapura 🇸🇬</div>
+        <div class="photo">
+          <img src="/photoz/20260115_182842.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260115_184528.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">19/01/26</h2>
+        <div class="photo">
+          <img src="/photoz/20260118_144524.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">22-26/01/26</h2>
+        <div class="note">eye poh</div>
+        <div class="photo">
+          <img src="/photoz/20260121_115609.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260121_124205.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260125_145231.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">28/01/26</h2>
+        <div class="note">who dis in kl</div>
+        <div class="photo">
+          <img src="/photoz/IMG-20260127-WA0011.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG-20260127-WA0014.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">05/02/26</h2>
+        <div class="note">heirisson island!!</div>
+        <div class="photo">
+          <img src="/photoz/PXL_20260204_085348600.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">06/02/26</h2>
+        <div class="note">hello bento!!</div>
+        <div class="photo">
+          <img src="/photoz/20260205_150429-1.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">17-23/02/26</h2>
+        <div class="note">o week thingies</div>
+        <div class="photo">
+          <img src="/photoz/20260216_210515.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG-20260220-WA0022.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">17-23/02/26</h2>
+        <div class="note">o week thingies 2</div>
+        <div class="photo">
+          <img src="/photoz/20260222_114317.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260222_191006.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">25/02/26</h2>
+        <div class="note">visitation!!</div>
+        <div class="photo">
+          <img src="/photoz/20260224_185044.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">27/02/26</h2>
+        <div class="note">um some special meeting at agb with lots of free drinks and food</div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260226_145645_271.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">22/03/26</h2>
+        <div class="note">i love chinese food</div>
+        <div class="photo">
+          <img src="/photoz/IMG-20260321-WA0000.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">26/03/26</h2>
+        <div class="note">yes. i am the photographer. i want my 5 minutes of fame</div>
+        <div class="photo">
+          <img src="/photoz/20260326_120235.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">22/04/26</h2>
+        <div class="note">holy competitive programming. thanks for carrying me james (10 for loops 🔥)</div>
+        <div class="photo">
+          <img src="/photoz/21 april.png" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260421_211406.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">23/04/26</h2>
+        <div class="note">first time doing origami thanks plong</div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260422_205938_387.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260422_205933_311.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">13/05/26</h2>
+        <div class="note">hotpot yum</div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260512_215753_082.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">29/05/26</h2>
+        <div class="note">304 meeting under prestons bed</div>
+        <div class="photo">
+          <img src="/photoz/20260528_160149.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">11/06/26</h2>
+        <div class="note">post MCB food</div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260610_231504_706.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">17-24/06/26</h2>
+        <div class="note">ih projector very good</div>
+        <div class="photo">
+          <img src="/photoz/20260616_225433.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260624_010844.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">27/06/26</h2>
+        <div class="note">fyi, seafood at universal sucks</div>
+        <div class="photo">
+          <img src="/photoz/20260626_193759.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">02-11/07/26</h2>
+        <div class="note">number 1 larp fest thanks athu for dragging me along</div>
+        <div class="photo">
+          <img src="/photoz/20260701_205524.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260703_110733.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260704_185702.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG_5811.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">02-11/07/26</h2>
+        <div class="note">continued...</div>
+        <div class="photo">
+          <img src="/photoz/C280771B-1101-4041-8AF0-6A7B2E37CC62.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260710_225258_867.webp" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG_20260710_225512_481.webp" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">28/07/26</h2>
+        <div class="note">on the """grind"""</div>
+        <div class="photo">
+          <img src="/photoz/82ed1b38-6623-46ff-b3c0-a56199574c2e.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">31/07/26</h2>
+        <div class="note">lil fey the goat</div>
+        <div class="photo">
+          <img src="/photoz/20260730_192728.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260730_205454.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">04/08/26</h2>
+        <div class="note">ultra rare sighting at dining hall to start the sem</div>
+        <div class="photo">
+          <img src="/photoz/20260803_183923.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">13/08/26</h2>
+        <div class="note">fly larp at peter mac</div>
+        <div class="photo">
+          <img src="/photoz/20260812_141219.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">26/08/26</h2>
+        <div class="note">double larp at peter mac conference thingy</div>
+        <div class="photo">
+          <img src="/photoz/20260825_161108.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">27/08/26</h2>
+        <div class="note">spoon """"quest"""" (ogs remember spoon assassins) claims another victim</div>
+        <div class="photo">
+          <img src="/photoz/20260826_183513.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20260826_184249.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">29/08/26</h2>
+        <div class="note">exiting hibernation</div>
+        <div class="photo">
+          <img src="/photoz/20260828_182953_5285184965619152574_20260828205207.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/788639369_2161994001339641_6003970151820509250_n_20260828205215..jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">24/09/26</h2>
+        <div class="note">pain</div>
+        <div class="photo">
+          <img src="/photoz/IMG-20260923-WA0004.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">03/11/26</h2>
+        <div class="note">yum yum pizza!!!!</div>
+        <div class="photo">
+          <img src="/photoz/20261102_193729.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">14/11/26</h2>
+        <div class="note">i love wat tan hor and also no exams</div>
+        <div class="photo">
+          <img src="/photoz/IMG_20261113_195825_968_2.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">29/11/26</h2>
+        <div class="note">goodbye ih 😭</div>
+        <div class="photo">
+          <img src="/photoz/20261128_141108.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">29/11/26</h2>
+        <div class="note">holy state politics. this roblox game is peak i dunno how labor lost. rank 3 in the world btw. all legit no hacks</div>
+        <div class="photo">
+          <img src="/photoz/IMG-20261128-WA0003.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20261128_183313.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/IMG-20261128-WA0010.jpg" decoding="async">
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function tagOrientations() {
+      document.querySelectorAll('.photo img').forEach(function (img) {
+        var isLandscape = img.naturalWidth > img.naturalHeight;
+        img.classList.add(isLandscape ? 'landscape' : 'portrait');
+      });
+    }
+
+    function showIntro() {
+      tagOrientations();
+      document.body.dataset.state = 'intro';
+    }
+
+    if (document.readyState === 'complete') {
+      showIntro();
+    } else {
+      window.addEventListener('load', showIntro);
+    }
+
+    document.getElementById('reveal-button').addEventListener('click', function () {
+      document.body.dataset.state = 'gallery';
+
+      var audio = document.getElementById('gallery-audio');
+      audio.play().catch(function () {});
+    });
+
+    var SCROLL_SPEED = 3;
+    var timeline = document.getElementById('timeline');
+
+    timeline.addEventListener('wheel', function (event) {
+      var isVerticalScroll = Math.abs(event.deltaY) > Math.abs(event.deltaX);
+
+      if (isVerticalScroll) {
+        var distance = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+        timeline.scrollLeft += distance * SCROLL_SPEED;
+        event.preventDefault();
+      }
+    }, { passive: false });
+  </script>
+</body>
+
+</html>
