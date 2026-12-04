@@ -317,6 +317,7 @@
       <span></span>
       <span></span>
     </div>
+    <p id="load-progress"></p>
   </div>
 
   <div class="intro-screen">
@@ -780,69 +781,54 @@
   </div>
 
   <script>
-    function tagOrientations() {
-      document.querySelectorAll('.photo img, .photo video').forEach(function (media) {
-        var width = media.videoWidth || media.naturalWidth;
-        var height = media.videoHeight || media.naturalHeight;
-        media.classList.add(width > height ? 'landscape' : 'portrait');
-      });
+    var media = Array.from(document.querySelectorAll('.photo img, .photo video'));
+    var total = media.length;
+    var done = 0;
+
+    var progressEl = document.getElementById('load-progress');
+
+    function bump() {
+      done++;
+      if (progressEl) progressEl.textContent = done + ' / ' + total;
     }
 
-    function waitForPageLoad() {
+    function tag(el) {
+      var w = el.videoWidth || el.naturalWidth;
+      var h = el.videoHeight || el.naturalHeight;
+      el.classList.add(w > h ? 'landscape' : 'portrait');
+    }
+
+    function loadImage(img) {
+      return img.decode()
+        .catch(function () {})
+        .then(function () { tag(img); bump(); });
+    }
+
+    function loadVideo(video) {
       return new Promise(function (resolve) {
-        if (document.readyState === 'complete') {
-          resolve();
-        } else {
-          window.addEventListener('load', resolve);
-        }
+        function finish() { tag(video); bump(); resolve(); }
+        if (video.readyState >= 1) { finish(); return; }
+        video.addEventListener('loadedmetadata', finish, { once: true });
+        video.addEventListener('error', finish, { once: true });
       });
     }
 
-    function waitForVideos() {
-      var videos = Array.from(document.querySelectorAll('.photo video'));
-
-      return Promise.all(videos.map(function (video) {
-        return new Promise(function (resolve) {
-          if (video.readyState >= 4) {
-            resolve();
-            return;
-          }
-          video.addEventListener('canplaythrough', resolve, { once: true });
-          video.addEventListener('error', resolve, { once: true });
-        });
-      }));
-    }
-
-    function timeout(ms) {
-      return new Promise(function (resolve) {
-        setTimeout(resolve, ms);
-      });
-    }
-
-    function showIntro() {
-      tagOrientations();
+    Promise.all(media.map(function (el) {
+      return el.tagName === 'VIDEO' ? loadVideo(el) : loadImage(el);
+    })).then(function () {
       document.body.dataset.state = 'intro';
-    }
-
-    Promise.race([
-      Promise.all([waitForPageLoad(), waitForVideos()]),
-      timeout(30000)
-    ]).then(showIntro);
+    });
 
     document.getElementById('reveal-button').addEventListener('click', function () {
       document.body.dataset.state = 'gallery';
-
-      var audio = document.getElementById('gallery-audio');
-      audio.play().catch(function () {});
+      document.getElementById('gallery-audio').play().catch(function () {});
     });
 
     var SCROLL_SPEED = 3;
     var timeline = document.getElementById('timeline');
 
     timeline.addEventListener('wheel', function (event) {
-      var isVerticalScroll = Math.abs(event.deltaY) > Math.abs(event.deltaX);
-
-      if (isVerticalScroll) {
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
         var distance = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
         timeline.scrollLeft += distance * SCROLL_SPEED;
         event.preventDefault();
