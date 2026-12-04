@@ -21,9 +21,20 @@
       --note-height: 70px;
       --page-padding: 62px;
       --background: #1f1e1d;
-      --text-color: #cccccc;
+      --text-color: #fbfffe;
       --heading-color: #2F459C;
       --fade-speed: 0.5s;
+    }
+
+    a {
+      color: #2F459C;
+      text-decoration: none;
+    }
+
+    a:hover{
+      background-color: #2a2727;
+      transition: 0.1s;
+      border-radius: 7px;
     }
 
     body {
@@ -65,12 +76,11 @@
     }
 
     .loading-text {
-      margin: 39px;
+      margin: 29px;
       font-size: 27px;
       font-weight: normal;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: var(--heading-color);
     }
 
     .loading-dots {
@@ -133,8 +143,14 @@
       line-height: 1.5;
     }
 
+    .intro-signature {
+      width: 100%;
+      max-width: 1383px;
+    }
+
     .intro-button {
       padding: 18px 43px;
+      position: relative;
       border: 2px solid var(--heading-color);
       background: transparent;
       color: var(--heading-color);
@@ -144,6 +160,58 @@
       text-transform: uppercase;
       cursor: pointer;
       transition: background 0.2s, color 0.2s;
+    }
+
+    .intro-button::before,
+    .intro-button::after {
+      content: "➜";
+      position: absolute;
+      color: var(--heading-color);
+      font-size: 45px;
+      font-weight: bold;
+      pointer-events: none;
+    }
+
+    .intro-button::before {
+      right: 100%;
+      top: 50%;
+      margin-right: 25px;
+      transform: translateY(-50%) rotate(0deg);
+    }
+
+    .intro-button::after {
+      left: 100%;
+      top: 50%;
+      margin-left: 25px;
+      transform: translateY(-50%) rotate(180deg);
+    }
+
+    .intro-button::before,
+    .intro-button::after {
+      animation: arrow-bounce 0.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes arrow-bounce {
+      from {
+        translate: 0 0;
+      }
+      to {
+        translate: 0 -8px;
+      }
+    }
+
+    .intro-button::before,
+    .intro-button::after {
+      animation: arrow-flash 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes arrow-flash {
+      from {
+        color: var(--heading-color);
+      }
+      to {
+        color: #F5D000;
+    }
     }
 
     .intro-button:hover {
@@ -215,17 +283,18 @@
       line-height: 0;
     }
 
-    .photo img {
+    .photo img,
+    .photo video {
       display: block;
       max-width: none;
     }
 
-    .photo img.portrait {
+    .photo .portrait {
       width: var(--photo-size);
       height: auto;
     }
 
-    .photo img.landscape {
+    .photo .landscape {
       height: var(--photo-size);
       width: auto;
     }
@@ -237,7 +306,11 @@
 
   <div class="loading-screen">
     <h2 class="loading-text">
-      injective evil spooky malware... hacking the mainframe... uploading viral payload... sudo bash... activating trojan... deleting security protocols... unlocking encrypted files... accessing the mainframe... uploading to matrix... ive run out of cliches... bear with me im just <br><strong>loading about 200mb of images</strong>...
+      Loading...
+        <br>
+        There's about <strong>250mb</strong> of photos being downloaded...
+        <br>
+        It's not too late to <strong>leave if you're on mobile data</strong>!
     </h2>
     <div class="loading-dots">
       <span></span>
@@ -247,46 +320,45 @@
   </div>
 
   <div class="intro-screen">
-    <h1 class="intro-title">ed.toomwn.xyz's 26 wrapped</h1>
+    <h1 class="intro-title">2026 wrapped!</h1>
 
     <p class="intro-text">
-      Hi!
+      <a href="favicon.ico">Hi!</a> (<strong>Scroll to the bottom for pictures!</strong>)
       <br><br>
 
-        So Spotify wrapped is a thing. But I don't use Spotify, I use some <a href="https://github.com/metrolistgroup/metrolist">random apk I found on Github</a> 😭. Every year, I see peeps' wrapped thingies on their stories and I feel big fomo! 'Last year' I randomly decided to do a '25 wrapped', a collage of a bunch of random pictures from 2025. But, 'last year' actually means Jan 26, so 2 months late. I told myself that next year, I'd actually try and do it on time and then continuously update till the end.
+        So Spotify wrapped is a thing. But I don't use Spotify, I use some <a href="https://github.com/metrolistgroup/metrolist">random apk I found on Github</a> 😭. In that spirit, 'last year' I randomly decided to do a '2025 wrapped', basically posting a bunch of pictures from 2025. But, 'last year' was actually Jan 26, 2 months late. I told myself that next year, I'd actually try and do it on time. So, here we are! A few days late but that's okay. Baby steps.
       <br><br>
 
-      Fast forward to 2.42am on this lovely 4th of December. I'm on instagram and my neurons activate and I remember I need to make one of these again. Oops! 3 and a half hours later and here we are. Don't worry I'll definitely be sleeping in.
+      Last year was kinda low effort. For those who know me well, I literally just yoinked a template I made ages ago, pressed ctrl c ctrl v a bunch and voila. This time, there's a 'little' more effort. FYI, scrolling up/down scrolls horizontally. If you wanna look at the bottom pictures, use the arrow keys! I'm too lazy to properly fix this.
       <br><br>
 
-      Last year was kinda low effort. For those who know me well, I literally just yoinked a template I made ages ago, pressed ctrl c ctrl v a bunch and voila. This time, there's a 'little' more effort. FYI, scrolling up/down scrolls horizontally. If you wanna look at the bottom pictures, use the arrow keys! I'm too lazy to properly implement this. It's also 5am.
+      So... what did I do in the great year of 2026? Honestly, not much. As evidenced by the drop in photos between this year and <a href="/25wrapped/index.html">last year's</a>.
       <br><br>
-
-      So... what did I do in the great year of 2026? Honestly, not much. As evidenced by the significant drop in photos between this year and last! I'll link last year's stuff <a href="/25wrapped/index.html">here</a>. This year, I was a little more selective with my photos. You'll notice that I really only have one emote. My 2027 new years resolution will be changing that. I had 'fun' this year, perhaps more than I should have. It was all well and good, but I'm also looking forward to not being a bum next year. Yippee! Goodbye wilderness, hello employment :)
-      <br><br>
-        To end things off, I just want to point out how hard it is to try and encapsulate a year of experience in a simple collage. They say a picture is worth a thousand words, but honestly nahh. This collage might seem all over the place, because it misses all the times I went out and forgot to take pictures (whoops that happened quite a bit). However, most importantly of all, it cannot truly encapsulate all the experiences I had this year. Chatting after exams, <s>'someone' talking about the optimal strats to get a European passport during anatomy practicals</s>, the many hours spent at the high table ''''day trading'''', so on and so forth, Yeah I tried writing something poignant but I'm a <i>little</i> sleepy. Blah blah blah, thanks everyone for a joyous year, see you in 2027 🙏. 
-        <br><br><br>
-          <s class="editorsnote">holy moley 2 semesters of stats and stochastics has rotted my literacy to the core 🥺</s>
-        <br><br><br>
+        This year, I was a little more selective with my photos. You'll quick notice that I only have one emote. My 2027 new years resolution will be changing that. I had 'fun' this year, perhaps more than I should have. Wonder what will happen in the big 27.
+        <br><br>
+        To end things off, I just want to point out how hard it is to try and encapsulate a year of experience in a simple collage. They say a picture is worth a thousand words, but honestly nahh. This collage might seem all over the place, because it misses all the times I went out and forgot to take pictures (whoops that happened quite a bit). However, it missed so much of my lived experiences. Chatting after exams, <s>'someone' talking about the optimal strats to get a European passport during anatomy practicals</s>, the many hours spent at the high table ''''day trading'''', hot choc... so on and so forth, When I think back on this year, I won't remember half the things I learned. But the walks, the 'comms' and the table convos will stick with me till my brain turns into sponge. Yeah, I tried writing something poignant but I'm a <i>little</i> sleepy 💤.
+        
+        <br><br>
         Anyways, here are the <strong>important details</strong>:
-      <br>
+      <br><br>
       This 2026 wrapped comes with <i><strong>complimentary music</strong></i>! You've been warned!
       <br>
-      If you <i><strong>are in a photo and want it taken down</strong></i>, let me know! I'll be on it asap. Send me <a href="mailto:edwardleehuynh@gmail.com">an email</a>.
+      If you <i><strong>are in a photo and want it taken down</strong></i>, let me know! I'll be on it asap. Send me <a href="mailto:edwardleehuynh@gmail.com">an email</a>. Or just message me as you would normally.
       <br>
       If you <i><strong>want to see the code</strong></i>, umm <a href="https://github.com/EddieTheEd/26-wrapped">don't expect much</a>.
       <br>
-      If you <i><strong>want to see 2027 wrapped</strong></i>, firstly time travel forward a year, then open this website link again, it'll either just be the 2027 wrapped or you'll be able to navigate to it somehow. Hopefully future me has that foresight 💀.
+      If you <i><strong>want to see 2027 wrapped</strong></i>, first, time travel forward a year. Then, open this website link again, it'll either just be the 2027 wrapped or you'll be able to navigate to it somehow. Hopefully future me has that foresight 💀.
       <br>
-      If you <i><strong>want to complain about the stylistic choices</strong></i>, that's your right. Please send your complaints via carrier pigeon.
-      <br><br>
-        That's all! See you next time!
-      <h2 class="intro-title" style="font-size: 42px;">- Ed :)</h2>
+      If you <i><strong>want to complain about the stylistic choices</strong></i>, that's your right. Please send your complaints via carrier pigeon.<br><br>Blah blah blah, thanks everyone for all the laughs, see you in 2027 🤩. 
 
-      <img src="fibre optic cables.png" width=350 alt="">
-    </p>
+      <div class="intro-signature">
+        <h2 class="intro-title" style="font-size: 42px; font-weight: bold; text-transform: none;">- Ed :)</h2>
+      </div>
 
-    <button class="intro-button" id="reveal-button">Into the wilderness</button>
+      <img src="fibre optic cables.png" width=350 alt=""  decoding="async">
+      <i style="padding: 8px;">fibre optic cables for reference</i>
+      </p>
+    <button class="intro-button" id="reveal-button">Open me!</button>
   </div>
 
   <div class="gallery">
@@ -462,6 +534,10 @@
         <div class="photo">
           <img src="/photoz/20260528_160149.jpg" decoding="async">
         </div>
+
+        <div class="photo">
+          <img src="/photoz/20260528_132609.jpg" decoding="async">
+        </div>
       </section>
 
       <section class="date">
@@ -469,6 +545,14 @@
         <div class="note">post MCB food</div>
         <div class="photo">
           <img src="/photoz/IMG_20260610_231504_706.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">16/06/26</h2>
+        <div class="note">thanks Chenyu! someone I only have pic of the food and not us :(</div>
+        <div class="photo">
+          <img src="/photoz/20260615_175615.jpg" decoding="async">
         </div>
       </section>
 
@@ -532,7 +616,7 @@
 
       <section class="date">
         <h2 class="date-label">31/07/26</h2>
-        <div class="note">lil fey the goat</div>
+        <div class="note">lil' fey the goat</div>
         <div class="photo">
           <img src="/photoz/20260730_192728.jpg" decoding="async">
         </div>
@@ -543,9 +627,19 @@
 
       <section class="date">
         <h2 class="date-label">04/08/26</h2>
-        <div class="note">ultra rare sighting at dining hall to start the sem</div>
+        <div class="note">ultra rare sighting at dining hall</div>
         <div class="photo">
           <img src="/photoz/20260803_183923.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">06/08/26</h2>
+        <div class="note">day trading</div>
+        <div class="photo">
+          <video controls playsinline preload="auto">
+            <source src="/photoz/VID-20260805-WA0003.mp4" type="video/mp4">
+          </video>
         </div>
       </section>
 
@@ -588,10 +682,56 @@
       </section>
 
       <section class="date">
+        <h2 class="date-label">08/09/26</h2>
+        <div class="note">visitor from sydney (blue backpack)</div>
+        <div class="photo">
+          <img src="/photoz/20260907_190105.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">09/09/26</h2>
+        <div class="note">annual hommmmmm visit. yes i had to censor some things right before a certain someone employs his <a href="https://www.rijksmuseum.nl/en/story/ultra-high-resolution-photo">favourite word</a></div>
+        <div class="photo">
+          <video controls playsinline preload="auto">
+            <source src="/photoz/a.mp4" type="video/mp4">
+          </video>
+        </div>
+      </section>
+
+      <section class="date">
         <h2 class="date-label">24/09/26</h2>
         <div class="note">pain</div>
         <div class="photo">
           <img src="/photoz/IMG-20260923-WA0004.jpg" decoding="async">
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">27/09/26</h2>
+        <div class="note">what the dawg doin</div>
+        <div class="photo">
+          <video controls playsinline preload="auto">
+            <source src="/photoz/VID-20260926-WA0001.mp4" type="video/mp4">
+          </video>
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">09/10/26</h2>
+        <div class="note">the great chase. world peace was achieved right after btw</div>
+        <div class="photo">
+          <video controls playsinline preload="auto">
+            <source src="/photoz/chase.mp4" type="video/mp4">
+          </video>
+        </div>
+      </section>
+
+      <section class="date">
+        <h2 class="date-label">19/10/26</h2>
+        <div class="note">bye bye ih dinner 🥹</div>
+        <div class="photo">
+          <img src="/photoz/DSC_0208.JPG" decoding="async">
         </div>
       </section>
 
@@ -608,6 +748,9 @@
         <div class="note">i love wat tan hor and also no exams</div>
         <div class="photo">
           <img src="/photoz/IMG_20261113_195825_968_2.jpg" decoding="async">
+        </div>
+        <div class="photo">
+          <img src="/photoz/20261113_193307.jpg" decoding="async">
         </div>
       </section>
 
@@ -638,9 +781,41 @@
 
   <script>
     function tagOrientations() {
-      document.querySelectorAll('.photo img').forEach(function (img) {
-        var isLandscape = img.naturalWidth > img.naturalHeight;
-        img.classList.add(isLandscape ? 'landscape' : 'portrait');
+      document.querySelectorAll('.photo img, .photo video').forEach(function (media) {
+        var width = media.videoWidth || media.naturalWidth;
+        var height = media.videoHeight || media.naturalHeight;
+        media.classList.add(width > height ? 'landscape' : 'portrait');
+      });
+    }
+
+    function waitForPageLoad() {
+      return new Promise(function (resolve) {
+        if (document.readyState === 'complete') {
+          resolve();
+        } else {
+          window.addEventListener('load', resolve);
+        }
+      });
+    }
+
+    function waitForVideos() {
+      var videos = Array.from(document.querySelectorAll('.photo video'));
+
+      return Promise.all(videos.map(function (video) {
+        return new Promise(function (resolve) {
+          if (video.readyState >= 4) {
+            resolve();
+            return;
+          }
+          video.addEventListener('canplaythrough', resolve, { once: true });
+          video.addEventListener('error', resolve, { once: true });
+        });
+      }));
+    }
+
+    function timeout(ms) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, ms);
       });
     }
 
@@ -649,11 +824,10 @@
       document.body.dataset.state = 'intro';
     }
 
-    if (document.readyState === 'complete') {
-      showIntro();
-    } else {
-      window.addEventListener('load', showIntro);
-    }
+    Promise.race([
+      Promise.all([waitForPageLoad(), waitForVideos()]),
+      timeout(30000)
+    ]).then(showIntro);
 
     document.getElementById('reveal-button').addEventListener('click', function () {
       document.body.dataset.state = 'gallery';
