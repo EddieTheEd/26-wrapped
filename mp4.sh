@@ -15,6 +15,17 @@ mkdir -p "$OUTDIR"
 shopt -s nullglob nocaseglob
 
 for f in "$DIR"/*.mp4; do
+    echo "Checking: $f"
+
+    ffprobe -v error \
+      -select_streams v:0 \
+      -show_entries stream=codec_name,pix_fmt,color_space,color_transfer,color_primaries \
+      -of default=noprint_wrappers=1 \
+      "$f"
+
+done
+
+for f in "$DIR"/*.mp4; do
   name="$(basename "$f")"
   out="$OUTDIR/$name"
 
@@ -23,7 +34,7 @@ for f in "$DIR"/*.mp4; do
     continue
   fi
 
-  vf="scale='if(gt(iw,ih),-2,min($MAXSIDE,iw))':'if(gt(iw,ih),min($MAXSIDE,ih),-2)'"
+  vf="setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709,scale=w='if(gt(iw,ih),-2,min($MAXSIDE,iw))':h='if(gt(iw,ih),min($MAXSIDE,ih),-2)'"
 
   if ffmpeg -nostdin -loglevel error -y -i "$f" \
       -vf "$vf" \
@@ -48,3 +59,4 @@ for f in "$DIR"/*.mp4; do
 done
 
 echo "done!"
+
